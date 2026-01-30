@@ -1,0 +1,407 @@
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import {
+  BackHandler,
+  Dimensions,
+  Image,
+  Linking,
+  ScrollView,
+  Share,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useSelector } from 'react-redux';
+import CSafeAreaView from '../../../components/common/CSafeAreaView';
+import CText from '../../../components/common/CText';
+import UniversalHeader from '../../../components/common/UniversalHeader';
+import { StackNav, TabNav } from '../../../navigation/NavigationKey';
+import { getCredentialSubjectFromPayload } from '../../../utils/Cifrate';
+
+const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
+const isTablet = screenWidth >= 768;
+const isSmallPhone = screenWidth < 375;
+const isLandscape = screenWidth > screenHeight;
+
+const getResponsiveSize = (small, medium, large) => {
+  if (isSmallPhone) return small;
+  if (isTablet) return large;
+  return medium;
+};
+
+const SuccessScreen = () => {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const colors = useSelector(state => state.theme.theme);
+
+  const params = route?.params || {};
+  const ipfsData = params.ipfsData || {};
+  const nftData = params.nftData || {};
+  const tableData = params.tableData || {};
+  const certificateData = params.certificateData || {};
+  const [imageLoading, setImageLoading] = useState(true);
+const [imageError, setImageError] = useState(false);
+  const fromNotifications = params.fromNotifications === true;
+
+  const ipfsUrl = ipfsData.jsonUrl || ipfsData.ipfsUri || ipfsData.url || null;
+  const certificateUrl =
+    certificateData.imageUrl || certificateData.jsonUrl || null;
+
+  const navigateHome = useCallback(() => {
+    navigation.reset({
+      index: 0,
+      routes: [
+        {
+          name: StackNav.TabNavigation,
+          params: {screen: TabNav.HomeScreen},
+        },
+      ],
+    });
+    return true;
+  }, [navigation]);
+
+  const handleBack = useCallback(() => {
+    if (fromNotifications) {
+      navigation.goBack();
+    } else {
+      navigateHome();
+    }
+  }, [fromNotifications, navigateHome, navigation]);
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (fromNotifications) {
+          navigation.goBack();
+        } else {
+          navigateHome();
+        }
+        return true;
+      };
+
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+
+      return () => subscription.remove();
+    }, [fromNotifications, navigateHome, navigation]),
+  );
+
+  const handleViewNFT = async () => {
+    try {
+      const supported = await Linking.canOpenURL(nftData.nftUrl);
+      if (supported) {
+        await Linking.openURL(nftData.nftUrl);
+      } else {
+      }
+    } catch (error) {}
+  };
+
+  const handleShareNft = async () => {
+    try {
+      if (!certificateUrl) {
+        return;
+      }
+      const shareOptions = {
+        title: 'Compartir certificado NFT',
+        message: `¡He obtenido un certificado NFT por participar como testigo electoral! Puedes verlo aquí: ${certificateUrl}`,
+        url: certificateUrl,
+        subject: 'Certificado NFT ',
+      };
+
+      const result = await Share.share(shareOptions, {
+        dialogTitle: 'Compartir certificado NFT',
+        subject: 'Certificado NFT',
+      });
+
+      if (result.action === Share.sharedAction) {
+      } else if (result.action === Share.dismissedAction) {
+      }
+    } catch (error) {}
+  };
+
+  const handleShareActa = async () => {
+    try {
+      // Puedes elegir imageUrl (foto del acta) o jsonUrl (metadata completa)
+      const url = ipfsData?.imageUrl || ipfsData?.jsonUrl;
+      if (!url) return;
+      const shareOptions = {
+        title: 'Compartir acta (IPFS)',
+        message: `Acta publicada en IPFS: ${url}`,
+        url,
+        subject: 'Acta en IPFS - Elecciones Bolivia 2025',
+      };
+      await Share.share(shareOptions, {
+        dialogTitle: 'Compartir acta (IPFS)',
+        subject: 'Acta en IPFS - Elecciones Bolivia 2025',
+      });
+    } catch (error) {}
+  };
+
+  // Obtener nombre real del usuario desde Redux
+  const userData = useSelector(state => state.wallet.payload);
+  const subject = getCredentialSubjectFromPayload(userData) || {};
+  const nombre = subject?.fullName || '(sin nombre)';
+
+  return (
+    <CSafeAreaView style={styles.container}>
+      <UniversalHeader
+        colors={colors}
+        onBack={handleBack}
+        // title={String.confirmation}
+        title="NFT"
+        showNotification={false}
+      />
+
+      <ScrollView contentContainerStyle={styles.mainContent} bounces={false}>
+        {/* Título principal */}
+        {certificateUrl && (
+          <View style={styles.certificateImageWrapper}>
+            {imageLoading && !imageError && (
+              <View style={styles.imageLoaderOverlay}>
+                <ActivityIndicator size="large" color="#17694A" />
+              </View>
+            )}
+            <Image
+              source={{uri: certificateUrl}}
+              style={styles.certificateImage}
+              resizeMode="contain"
+              onLoadStart={() => {
+                setImageLoading(true);
+                setImageError(false);
+              }}
+              onLoad={() => {
+                setImageLoading(false);
+              }}
+              onError={() => {
+                setImageLoading(false);
+                setImageError(true);
+              }}
+            />
+          </View>
+        )}
+        {/* Botones de acción */}
+        <View style={styles.buttonsContainer}>
+          {/* <TouchableOpacity style={styles.nftButton} onPress={handleViewNFT}>
+            <CText style={styles.nftButtonText}>Ver mi NFT</CText>
+          </TouchableOpacity> */}
+
+          <TouchableOpacity style={styles.shareButton} onPress={handleShareNft}>
+            <Ionicons
+              name="share-outline"
+              size={20}
+              color="#fff"
+              style={styles.shareIcon}
+            />
+            <CText style={styles.shareButtonText}>Compartir NFT</CText>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.shareButton}
+            onPress={handleShareActa}>
+            <Ionicons
+              name="document-text-outline"
+              size={20}
+              color="#fff"
+              style={styles.shareIcon}
+            />
+            <CText style={styles.shareButtonText}>
+              Compartir NFT del acta{' '}
+            </CText>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.backHomeButton} onPress={handleBack}>
+            <CText style={styles.backHomeButtonText}>Regresar al inicio</CText>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </CSafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  certificateImageWrapper: {
+    width: '100%',
+    borderRadius: 12,
+    width: '100%',
+    maxWidth: isTablet ? 500 : 380,
+    aspectRatio: 3 / 4,
+    borderRadius: 12,
+    overflow: 'hidden',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: getResponsiveSize(24, 28, 32),
+  },
+  certificateImage: {
+    width: '100%',
+    height: '100%',
+  },
+  imageLoaderOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f1f1f1',
+  },
+
+  mainContent: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingHorizontal: getResponsiveSize(16, 24, 32),
+    paddingTop: getResponsiveSize(20, 30, 40),
+  },
+  bigTitle: {
+    fontSize: getResponsiveSize(22, 26, 30),
+    fontWeight: '800',
+    color: '#17694A',
+    textAlign: 'center',
+    marginBottom: getResponsiveSize(20, 25, 30),
+    lineHeight: getResponsiveSize(28, 32, 36),
+  },
+  // Certificado NFT como vista normal
+  nftCertificate: {
+    backgroundColor: '#f8fff8',
+    borderRadius: 18,
+    padding: getResponsiveSize(20, 24, 28),
+    width: '100%',
+    alignItems: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    marginBottom: getResponsiveSize(20, 25, 30),
+  },
+  certificateBorder: {
+    borderWidth: 2,
+    borderColor: '#a5deb5',
+    borderRadius: 15,
+    padding: getResponsiveSize(18, 22, 26),
+    width: '100%',
+    alignItems: 'center',
+    backgroundColor: '#edffe8',
+    borderStyle: 'dashed',
+  },
+  medalContainer: {
+    alignItems: 'center',
+    marginBottom: 12,
+    width: getResponsiveSize(70, 80, 90),
+    height: getResponsiveSize(70, 80, 90),
+    justifyContent: 'center',
+    borderRadius: 50,
+    backgroundColor: '#ffe9b8',
+    borderWidth: 3,
+    borderColor: '#fff7e0',
+    marginTop: getResponsiveSize(-25, -30, -35),
+  },
+  medalImage: {
+    width: getResponsiveSize(45, 55, 65),
+    height: getResponsiveSize(45, 55, 65),
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    marginTop: getResponsiveSize(-22, -27, -32),
+    marginLeft: getResponsiveSize(-22, -27, -32),
+  },
+  nftMedalText: {
+    position: 'absolute',
+    bottom: getResponsiveSize(6, 8, 10),
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+    fontWeight: '800',
+    fontSize: getResponsiveSize(12, 14, 16),
+    color: '#CBA233',
+    letterSpacing: 1,
+  },
+  nftName: {
+    fontWeight: '700',
+    fontSize: getResponsiveSize(18, 20, 22),
+    marginVertical: getResponsiveSize(4, 6, 8),
+    color: '#17694A',
+    textAlign: 'center',
+  },
+  nftCertTitle: {
+    fontWeight: '700',
+    fontSize: getResponsiveSize(13, 15, 17),
+    color: '#17694A',
+    textAlign: 'center',
+    marginVertical: 1,
+  },
+  nftCertDetail: {
+    fontWeight: '400',
+    fontSize: getResponsiveSize(13, 15, 17),
+    color: '#17694A',
+    textAlign: 'center',
+    marginVertical: 1,
+  },
+  // Contenedor de botones
+  buttonsContainer: {
+    width: '100%',
+    alignItems: 'center',
+    gap: getResponsiveSize(12, 16, 20),
+  },
+  nftButton: {
+    backgroundColor: '#17694A',
+    borderRadius: 12,
+    paddingVertical: getResponsiveSize(14, 16, 18),
+    paddingHorizontal: getResponsiveSize(30, 36, 42),
+    width: '85%',
+    alignSelf: 'center',
+  },
+  nftButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: getResponsiveSize(16, 18, 20),
+    textAlign: 'center',
+  },
+  shareButton: {
+    backgroundColor: '#17694A',
+    borderRadius: 12,
+    paddingVertical: getResponsiveSize(12, 14, 16),
+    paddingHorizontal: getResponsiveSize(30, 36, 42),
+    width: '85%',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#fff',
+  },
+  shareIcon: {
+    marginRight: 8,
+  },
+  shareButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: getResponsiveSize(14, 16, 18),
+    textAlign: 'center',
+  },
+  backHomeButton: {
+    backgroundColor: '#a5bdb4',
+    borderRadius: 12,
+    paddingVertical: getResponsiveSize(12, 14, 16),
+    paddingHorizontal: getResponsiveSize(30, 36, 42),
+    width: '85%',
+    alignSelf: 'center',
+  },
+  backHomeButtonText: {
+    color: '#2a2a2a',
+    fontWeight: '700',
+    fontSize: getResponsiveSize(14, 16, 18),
+    textAlign: 'center',
+  },
+});
+
+export default SuccessScreen;

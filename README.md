@@ -1,50 +1,181 @@
-# Welcome to your Expo app 👋
+# TU VOTO DECIDE - Expo App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> Aplicación móvil desarrollada con Expo (React Native) para votación electoral.
 
-## Get started
+---
 
-1. Install dependencies
+## ✅ Requisitos Previos
 
-   ```bash
-   npm install
-   ```
+### Software requerido
 
-2. Start the app
+| Herramienta       | Versión recomendada      |
+|-------------------|--------------------------|
+| **Node.js**       | ≥ 18.x                   |
+| **npm** o `yarn`  | npm ≥ 8.x (o yarn ≥ 1.22)|
+| **Expo CLI**      | Última versión           |
+| **Git**           | Última versión           |
 
-   ```bash
-   npx expo start
-   ```
+### Para desarrollo nativo (builds locales)
 
-In the output, you'll find options to open the app in a
+| Herramienta       | Android                  |
+|-------------------|--------------------------|
+| **JDK**           | JDK 17                   |
+| **Android Studio**| Última versión           |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### Verificar instalación
 
 ```bash
-npm run reset-project
+node -v
+npm -v
+git --version
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Variables de entorno (Android)
 
-## Learn more
+- `JAVA_HOME` → ruta del JDK 17
+- `ANDROID_HOME` → ruta del SDK de Android
+- `$ANDROID_HOME/platform-tools` → debe estar en tu PATH
 
-To learn more about developing your project with Expo, look at the following resources:
+---
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 🚀 Instalación
 
-## Join the community
+### 1. Clonar el repositorio
 
-Join our community of developers creating universal apps.
+```bash
+git clone <url-del-repositorio>
+cd electoral-app-expo
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### 2. Crear archivo .env
+
+```bash
+cp .env.example .env
+```
+
+Edita el archivo `.env` con las variables necesarias para tu entorno.
+
+### 3. Instalar dependencias
+
+```bash
+npm install
+```
+
+---
+
+## 📱 Ejecución
+
+### Development Build
+
+Para funcionalidades nativas (cámara, notificaciones, etc.), necesitas un development build:
+
+```bash
+# Crear build de desarrollo para Android
+npx expo run:android
+
+```
+
+### Comandos disponibles
+
+| Comando             | Descripción                              |
+|---------------------|------------------------------------------|
+| `npm start`         | Inicia el servidor de desarrollo Expo    |
+| `npm run android`   | Ejecuta en Android (build nativo)        |
+| `npm run lint`      | Ejecuta el linter                        |
+
+---
+
+## 🔧 Configuración Android
+
+### Configuración de Firebase y keystore
+
+En la raíz del proyecto, crea la carpeta native-files, y añade el keystore y el archivo JSON de Firebase
+
+```
+native-files
+│
+└───keystore
+│   │   identity-release.keystore
+|
+|   google-services.json
+```
+
+Añade las credenciales del keystore en el archivo credentials.json en la raíz del proyecto
+```json
+{
+  "android": {
+    "keystore": {
+      "keystorePath": "android/app/keystore/identity-release.keystore",
+      "keystorePassword": "my-password",
+      "keyAlias": "my-key-alias",
+      "keyPassword": "my-keypassword"
+    }
+  }
+}
+```
+
+
+### Generar folder android
+
+```bash
+npx expo prebuild --clean
+```
+
+### Limpiar build de Android
+
+```bash
+cd android
+./gradlew clean
+cd ..
+```
+
+## 📦 Builds de Producción
+
+### Usando EAS Build (recomendado)
+
+```bash
+# Instalar EAS CLI
+npm install -g eas-cli
+
+# Iniciar sesión en Expo
+eas login
+
+# Build para Android
+eas build --platform android
+```
+
+### Build local
+
+```bash
+# Android AAB
+cd android && ./gradlew bundleRelease
+
+```
+
+---
+
+## 🧪 Testing
+
+```bash
+# Ejecutar tests
+npm test
+
+# Ejecutar tests en modo watch
+npm test -- --watch
+```
+
+---
+
+## 📝 Notas adicionales
+
+- La app usa **Expo SDK 54** con la nueva arquitectura habilitada.
+- Para funcionalidades nativas como cámara, biometría o notificaciones push, se requiere un **development build**.
+- Consulta `TESTING_GUIDE.md` para más información sobre testing.
+
+---
+
+## 🔗 Enlaces útiles
+
+- [Documentación de Expo](https://docs.expo.dev/)
+- [Expo SDK 54](https://docs.expo.dev/versions/latest/)
+- [EAS Build](https://docs.expo.dev/build/introduction/)

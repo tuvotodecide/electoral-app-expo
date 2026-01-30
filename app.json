@@ -1,23 +1,57 @@
 {
   "expo": {
-    "name": "electoral-app-expo",
+    "name": "TU VOTO DECIDE",
     "slug": "electoral-app-expo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/ic_launcher.png",
     "scheme": "electoralappexpo",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tuvotodecide"
     },
     "android": {
+      "googleServicesFile": "./native-files/google-services.json",
+      "package": "com.tuvotodecide",
+      "usesFeatures": [
+        { "name": "android.hardware.camera", "required": true },
+        { "name": "android.hardware.camera.autofocus", "required": false }
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/ic_launcher_foreground.png",
+        "backgroundImage": "./assets/images/ic_launcher_background.png",
+        "monochromeImage": "./assets/images/ic_launcher_monochrome.png"
       },
+      "permissions": [
+        "INTERNET",
+        "CAMERA",
+        "POST_NOTIFICATIONS",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "WAKE_LOCK",
+        "RECEIVE_BOOT_COMPLETED",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VIDEO",
+        "VIBRATE",
+        "FOREGROUND_SERVICE",
+        "com.google.android.c2dm.permission.RECEIVE"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "data": [
+            { "scheme": "com.appelectoral", "host": "shared.request" },
+            { "scheme": "com.appelectoral", "host": "shared.response" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
@@ -27,6 +61,16 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useLegacyPackaging": false
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -38,7 +82,12 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      ["./plugins/withAndroidKeystore", {
+        "keystorePath": "./native-files/keystores/identity-release.keystore"
+      }],
+      "@react-native-firebase/app",
+      "./plugins/withNativeModules"
     ],
     "experiments": {
       "typedRoutes": true,
