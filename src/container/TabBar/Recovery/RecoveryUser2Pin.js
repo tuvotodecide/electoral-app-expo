@@ -61,7 +61,6 @@ export default function RecoveryUser2Pin({navigation, route}) {
             <OTPTextInput
               inputCount={4}
               containerStyle={localStyle.otpInputViewStyle}
-              value={otp}
               handleTextChange={text => {
                 setOtp(text);
                 if (showError) {

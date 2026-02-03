@@ -19,6 +19,7 @@ module.exports = function (api) {
       require('./babel/plugins/transformImportMetaToObject'),
       ['module:react-native-dotenv', { moduleName: '@env', path: envPath }],
       ['@babel/plugin-transform-export-namespace-from', { allowNamespaces: true }],
+      ['babel-plugin-transform-define', { '__filename': '""', '__dirname': '""' }],
 
       'react-native-reanimated/plugin',
     ],
