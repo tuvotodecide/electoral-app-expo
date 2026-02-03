@@ -3,23 +3,22 @@ import { DeviceEventEmitter, Image, StyleSheet, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
 // custom import
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import images from '../assets/images';
 import { moderateScale, PENDINGRECOVERY } from '../common/constants';
 import CSafeAreaView from '../components/common/CSafeAreaView';
 import CText from '../components/common/CText';
 import String from '../i18n/String';
-import { AuthNav, StackNav } from '../navigation/NavigationKey';
-import { changeThemeAction } from '../redux/action/themeAction';
 import { styles } from '../themes';
-import { colors } from '../themes/colors';
-import { initialStorageValueGet } from '../utils/AsyncStorage';
 
 import { CIRCUITS_URL, GATEWAY_BASE } from '@env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import wira, { config } from 'wira-sdk';
 import CButton from '../components/common/CButton';
+import { AuthNav, StackNav } from '../navigation/NavigationKey';
+import { changeThemeAction } from '../redux/action/themeAction';
+import { colors } from '../themes/colors';
+import { initialStorageValueGet } from '../utils/AsyncStorage';
 import { getDraft } from '../utils/RegisterDraft';
-import { ensureBundle } from '../utils/ensureBundle';
 
 export default function Splash({navigation}) {
   const color = useSelector(state => state.theme.theme);
@@ -45,7 +44,7 @@ export default function Splash({navigation}) {
             break;
 
           case config.CircuitDownloadStatus.ERROR:
-            setDownloadMessage(String.downloadingFailed + '\nProgress cancelel: ' + info);
+            setDownloadMessage(String.downloadingFailed + '\nProgress canceled: ' + info);
             subscription?.remove();
             reject(new Error(info || 'Circuit download failed'));
             break;
@@ -85,7 +84,7 @@ export default function Splash({navigation}) {
       });
       await downloadComplete;
     } catch (error) {
-      setDownloadMessage(String.downloadingFailed + '\n' + error.message);
+      setDownloadMessage(String.downloadingFailed);
       cancel();
       return;
     }
@@ -122,7 +121,7 @@ export default function Splash({navigation}) {
           return;
         }
 
-        await ensureBundle();
+        //await ensureBundle();
         navigation.replace(StackNav.AuthNavigation);
       } else {
         navigation.replace(StackNav.AuthNavigation);
